@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui">
+<h:body>
+	<div>
+	<p:panel header="#{empty title ? 'OPENING HOURS' : title}"
+		styleClass="tt-panel" style="position:sticky; top:16px;">
+		
+			<div class="tt-list">
+				<!-- Iterate MON..SUN using helper -->
+				<ui:repeat value="#{tt.schedule}" var="d" varStatus="st">
+					<div class="tt-row #{tt.isTodayIndex(st.index) ? 'tt-today' : ''}">
+						<div class="tt-day">#{d.name}</div>
+
+						<div class="tt-slots">
+							<!-- CLOSED -->
+							<h:panelGroup rendered="#{tt.isClosed(d)}">
+								<span class="tt-closed">CLOSED</span>
+							</h:panelGroup>
+
+							<!-- One span (start-end) -->
+							<h:panelGroup rendered="#{not tt.isClosed(d)}">
+								<ui:repeat value="#{tt.spansOf(d)}" var="slot" varStatus="s">
+									<span class="tt-slot">#{slot}</span>
+									<h:panelGroup rendered="#{not s.last}">
+										<span class="tt-gap"></span>
+									</h:panelGroup>
+								</ui:repeat>
+							</h:panelGroup>
+						</div>
+					</div>
+				</ui:repeat>
+			</div>
+	</p:panel>
+	</div>
+</h:body>
+</html>

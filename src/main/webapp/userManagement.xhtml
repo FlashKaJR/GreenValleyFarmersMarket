@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>User Management Page</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+
+<h:body styleClass="page-container">
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+	<h:panelGroup
+		rendered="#{login.currentUser == null or !login.currentUser.isAdmin}">
+		<h1>You do not have permission to view this page. Please login.</h1>
+	</h:panelGroup>
+	<h:panelGroup
+		rendered="#{login.currentUser != null and login.currentUser.isAdmin}">
+		<div class="page">
+
+			<ui:include src="/WEB-INF/includes/adminSidebar.xhtml" />
+			<div
+				style="display: flex; flex-direction: column; align-items: left; margin-left: 20px;">
+				<h:form id="formStats">
+					<div
+						style="display: flex; flex-wrap: wrap; gap-right: 20px; margin-top: 20px;">
+
+						<p:card styleClass="dashboard-card">
+							<p:outputLabel value="#{userBean.totalUsers}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel style="font-size: 16px; color: #888;"
+								value="Users" />
+						</p:card>
+						<p:card styleClass="dashboard-card">
+							<p:outputLabel value="#{userBean.vendorTotal}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel style="font-size: 16px; color: #888;"
+								value="Vendors" />
+						</p:card>
+						<p:card styleClass="dashboard-card">
+							<p:outputLabel value="#{userBean.adminTotal}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel style="font-size: 16px; color: #888;"
+								value="Admins" />
+						</p:card>
+					</div>
+				</h:form>
+				<br />
+				<h:panelGroup>
+					<h:form id="userForm">
+						<!-- For Notification -->
+						<h:panelGroup id="messages">
+							<p:messages globalOnly="true" styleClass="globalError" style="width:570px;" />
+						</h:panelGroup>
+
+						<div>
+							<p:dataTable id="usersTable" value="#{userBean.users}" var="u"
+								style=" max-width: 1000px;" scrollable="true"
+								rowKey="#{u.firstName}" selectionMode="single"
+								scrollHeight="820px" stickyHeader="true"
+								selection="#{userBean.selectedUser}" paginator="true"
+								paginatorPosition="bottom" rows="10">
+								<p:column headerText="First Name">
+									<h:outputText value="#{u.firstName}" />
+								</p:column>
+								<p:column headerText="Last Name">
+									<h:outputText value="#{u.lastName}" />
+								</p:column>
+								<p:column headerText="Email Address">
+									<h:outputText value="#{u.emailAddress}" />
+								</p:column>
+								<p:column headerText="Account Type">
+									<h:outputText rendered="#{u.isAdmin}" value="Admin" />
+									<h:outputText rendered="#{!u.isAdmin}" value="Vendor" />
+								</p:column>
+							</p:dataTable>
+
+							<p:contextMenu for="usersTable">
+
+								<p:menuitem value="Update"
+									oncomplete="PF('updateUserDialog').show()"
+									update="updateUserForm" />
+
+								<p:menuitem value="Delete" action="#{userBean.removeUser}"
+									update="usersTable messages formStats" />
+							</p:contextMenu>
+
+
+
+
+						</div>
+					</h:form>
+
+					<p:dialog header="Update User" widgetVar="updateUserDialog"
+						resizable="false" height="220" width="400" showEffect="fade"
+						closeOnEscape="true">
+						<h:form id="updateUserForm">
+
+							<p:panelGrid columns="2"
+								styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+								<p:outputLabel value="First Name" />
+								<p:inputText maxlength="32"
+									value="#{userBean.updatedUser.firstName}" />
+
+								<p:outputLabel value="Last Name" />
+								<p:inputText maxlength="32"
+									value="#{userBean.updatedUser.lastName}" />
+
+								<p:outputLabel value="Admin" />
+								<p:selectBooleanCheckbox value="#{userBean.updatedUser.isAdmin}"
+									itemLabel="Admin" />
+								<!-- Updates Table Form to Update Zone list, Notifications so they appear and The Create Zone form to reset the Inputs -->
+								<p:commandButton value="Update User"
+									action="#{userBean.updateUser}"
+									update="userForm:usersTable formStats updateUserForm userForm:messages"
+									oncomplete="PF('updateUserDialog').hide();" />
+							</p:panelGrid>
+						</h:form>
+					</p:dialog>
+
+				</h:panelGroup>
+			</div>
+		</div>
+	</h:panelGroup>
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

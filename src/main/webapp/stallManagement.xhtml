@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Stall Management</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+<h:body>
+	<!-- Navbar -->
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or !login.currentUser.isAdmin}">
+		<div style="height:100%">
+		<h1>You do not have permission to view this page. Please login.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup
+		rendered="#{login.currentUser != null and login.currentUser.isAdmin}">
+
+		<div class="page">
+			<!-- Sidebar -->
+			<ui:include src="/WEB-INF/includes/adminSidebar.xhtml" />
+			<div style="padding: 20px;">
+
+				<h:form id="mainForm">
+					<!-- For Notification -->
+					<p:growl id="messages" showDetail="true" life="3000" />
+
+					<!-- Zone options -->
+					<p:selectOneMenu id="zoneSelect"
+						value="#{stallBean.selectedZoneName}"
+						style="min-width: 200px; height: 42px; margin-bottom: 5px;">
+						<f:selectItem itemLabel="-- Select Zone --" itemValue="" />
+						<f:selectItems value="#{stallBean.zoneBean.zoneList}" var="zone"
+							itemValue="#{zone.name}" itemLabel="#{zone.name}" />
+						<p:ajax update="stallTable" />
+					</p:selectOneMenu>
+
+					<!-- Stall table -->
+					<p:dataTable id="stallTable"
+						value="#{stallBean.selectedZoneStalls}" var="stall"
+						paginator="true" paginatorPosition="bottom" rows="10"
+						emptyMessage="Choose a zone to view stalls."
+						selection="#{stallBean.selectedStall}" metaKeySelection="false"
+						selectionMode="single" rowKey="#{stall.stallID}"
+						style="width:900px; margin-top: 10px;">
+
+						<p:column headerText="Stall Name">
+							<h:inputText value="#{stall.vendorName}"
+								rendered="#{stall.canEdit}" style="width:100px;" />
+							<h:outputText value="#{stall.vendorName}"
+								rendered="#{not stall.canEdit}" />
+						</p:column>
+						<p:column headerText="Size">
+
+							<h:outputText value="#{stall.stallSize}"
+								rendered="#{not stall.canEdit}" />
+						</p:column>
+						<p:column headerText="Zone">
+
+							<h:outputText value="#{stall.zone}"
+								rendered="#{not stall.canEdit}" />
+						</p:column>
+						<p:column headerText="Price">
+							<h:inputText value="#{stall.price}" rendered="#{stall.canEdit}"
+								style="width:100px;" />
+							<h:outputText value="€#{stall.price}"
+								rendered="#{not stall.canEdit}" />
+						</p:column>
+						<p:column headerText="Available">
+							<h:outputText value=" #{stall.available ? 'Yes' : 'No'}"
+								rendered="#{not stall.canEdit}" />
+						</p:column>
+					</p:dataTable>
+
+					<p:contextMenu for="mainForm">
+
+						<p:menuitem value="Add" oncomplete="PF('addStallDialog').show()" />
+
+						<p:menuitem value="Update"
+							oncomplete="PF('updateStallDialog').show()" update="updateStallForm"/>
+
+						<p:menuitem value="Delete" action="#{stallBean.deleteStall}"
+							update="mainForm messages"/>
+
+
+					</p:contextMenu>
+
+				</h:form>
+
+				<!-- Add Stall Dialog -->
+				<p:dialog header="Add Stall" widgetVar="addStallDialog" resizable="false" height="160" width="200" showEffect="fade"
+					closeOnEscape="true">
+					<h:form id="addStallForm">
+
+						<h:panelGrid columns="2" cellpadding="5">
+							<p:messages id="msgs" autoUpdate="true" showDetail="true"
+								closable="true" />
+							<!-- Stall Size -->
+							<h:outputLabel for="stallSize" value="Size" />
+							<p:selectOneMenu id="stallSize" value="#{stallBean.stallSize}"
+								required="true" requiredMessage="Size required"
+								hideNoSelectionOption="#{not empty stallBean.stallSize}">
+								<f:selectItem itemLabel="Small" itemValue="Small" />
+								<f:selectItem itemLabel="Medium" itemValue="Medium" />
+								<f:selectItem itemLabel="Large" itemValue="Large" />
+								<p:ajax update="@this" process="@this" />
+							</p:selectOneMenu>
+							<p:message for="stallSize" display="text" />
+
+						</h:panelGrid>
+						<br />
+						<p:commandButton value="Save" icon="pi pi-check"
+							actionListener="#{stallBean.addStall}"
+							update=":mainForm:stallTable mainForm:messages"
+							oncomplete="PF('addStallDialog').hide()" />
+					</h:form>
+				</p:dialog>
+
+				<p:dialog header="Update Stall" widgetVar="updateStallDialog"
+					resizable="false" height="300" width="400" showEffect="fade"
+					closeOnEscape="true">
+					<h:form id="updateStallForm">
+
+						<p:panelGrid columns="2"
+							styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+							
+							<p:outputLabel value="Name" />
+							<p:inputText maxlength="32" value="#{stallBean.newStall.vendorName}" />
+							
+							<p:outputLabel value="Available"/>
+							<p:selectBooleanCheckbox value="#{stallBean.newStall.available}"/>
+
+							<!-- Updates Table Form to Update Zone list, Notifications so they appear and The Create Zone form to reset the Inputs -->
+							<p:commandButton value="Update Stall"
+								action="#{zoneBean.updateStall}"
+								update="mainForm:stallTable mainForm:messages"
+								oncomplete="PF('updateStallDialog').hide();" />
+						</p:panelGrid>
+					</h:form>
+				</p:dialog>
+
+
+			</div>
+		</div>
+	</h:panelGroup>
+	
+	<ui:include src="/WEB-INF/includes/footer.xhtml" />
+
+</h:body>
+</html>

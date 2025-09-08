@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Update Stall - Green Valley Farm Market</title>
+	<h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+	<h:panelGroup rendered="#{login.currentUser == null or login.currentUser.isAdmin}">
+	<div style="height:100%">
+		<h1>You do not have permission to view this page. Please login.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup rendered="#{login.currentUser != null and !login.currentUser.isAdmin}">
+		<!-- Metadata to pass parameters -->
+		<f:metadata>
+			<f:viewParam name="zoneName" value="#{stallBean.zoneName}" />
+			<f:viewParam name="vendorName" value="#{stallBean.vendorName}" />
+			<f:viewParam name="stallId"
+				value="#{stallBean.selectedStall.stallID}" />
+		</f:metadata>
+
+		<h:form id="updateStallForm" enctype="multipart/form-data"
+			style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+			<p:panel header="Update Stall" style="width:500px;">
+
+				<h:panelGrid columns="2" cellpadding="5">
+
+					<h:outputLabel for="vendorName" value="New Stall Name:" />
+					<p:inputText id="vendorName"
+						value="#{stallBean.newStall.vendorName}" required="true"
+						requiredMessage="Stall name is required;">
+						<f:validateLength minimum="1" />
+					</p:inputText>
+
+					<h:outputLabel for="description" value="New Description:" />
+					<p:inputTextarea id="description"
+						value="#{stallBean.newStall.description}" rows="3"
+						style="width:95%;">
+					</p:inputTextarea>
+
+					<h:outputLabel for="imageUpload" value="Upload Image" />
+
+					<p:fileUpload id="imageUpload" mode="advanced" auto="true"
+						dragDropSupport="true" update="stallImage"
+						listener="#{stallBean.handleFileUpload}" />
+
+					<h:outputLabel value="Current Image:" />
+					<p:graphicImage id="stallImage"
+						value="#{stallBean.selectedStall.imagePath}" width="150"
+						height="100" style="border-radius: 8px; object-fit: cover;" />
+
+					<h:outputLabel for="YTLink" value="YouTube Link:" />
+					<p:inputText id="YTLink" value="#{stallBean.newStall.YTLink}"
+						required="false" />
+
+				</h:panelGrid>
+
+				<!-- Action Buttons & Messages -->
+				<div style="margin-top: 20px; text-align: center;">
+					<p:commandButton value="Update Stall"
+						action="#{stallBean.updateStall}"
+						update="updateStallForm successMsg errorMsg" icon="pi pi-refresh"
+						styleClass="custom-add-btn" />
+					<p:button value="Back to Stall" outcome="viewingProducts.xhtml"
+						icon="pi pi-arrow-left" styleClass="custom-add-btn"
+						style="margin-left:10px;">
+						<f:param name="zoneName" value="#{stallBean.zoneName}" />
+						<f:param name="vendorName" value="#{stallBean.vendorName}" />
+						<f:param name="stallId" value="#{stallBean.selectedStall.stallID}" />
+					</p:button>
+				</div>
+
+				<!-- Messages -->
+				<h:panelGroup id="successMsg"
+					rendered="#{stallBean.statusMessage eq 'stall updated successfully'}"
+					style="color:green; margin-top:10px; display:block; text-align:center;">
+                Stall updated successfully!
+            </h:panelGroup>
+
+				<h:panelGroup id="errorMsg"
+					rendered="#{stallBean.statusMessage eq 'update failed'}"
+					style="color:red; margin-top:10px; display:block; text-align:center;">
+                Failed to update stall.
+            </h:panelGroup>
+
+			</p:panel>
+
+		</h:form>
+	</h:panelGroup>
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Zone Management</title>
+	<h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body>
+
+	<!-- Navbar -->
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or !login.currentUser.isAdmin}">
+		<div style="height: 100%">
+			<h1>You do not have permission to view this page. Please login.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup
+		rendered="#{login.currentUser != null and login.currentUser.isAdmin}">
+
+		<div class="page">
+
+			<!-- Sidebar -->
+			<ui:include src="/WEB-INF/includes/adminSidebar.xhtml" />
+
+			<h:form id="zoneForm">
+
+				<!-- For Notification -->
+				<p:growl id="messages" showDetail="true" life="3000" />
+
+
+				<div class="box">
+
+					<div style="display: flex; flex-wrap: wrap; gap-right: 20px;">
+
+						<p:card styleClass="dashboard-card">
+
+							<p:outputLabel value="#{zoneBean.numZones}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel value="Zones"
+								style="font-size: 16px; color: #888;" />
+
+						</p:card>
+
+						<p:card styleClass="dashboard-card">
+
+							<p:outputLabel value="#{stallBean.stallCount}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel value="Stalls"
+								style="font-size: 16px; color: #888;" />
+
+						</p:card>
+
+						<p:card styleClass="dashboard-card">
+
+							<p:outputLabel value="#{zoneBean.bookedStalls}"
+								style="font-size: 32px;" />
+							<br />
+							<p:outputLabel value="Booked Stalls"
+								style="font-size: 16px; color: #888;" />
+
+						</p:card>
+
+					</div>
+					<br />
+
+					<p:dataTable id="zones" var="zone" value="#{zoneBean.zoneList}"
+						paginator="true" paginatorPosition="bottom" rows="10"
+						rowKey="#{zone.name}" selection="#{zoneBean.selectedZone}"
+						metaKeySelection="false" selectionMode="single"
+						style="width: 800px;">
+
+						<p:column headerText="Name" width="70%">
+							<h:outputLabel>#{zone.name}</h:outputLabel>
+						</p:column>
+
+						<p:column headerText="Capacity" width="10%">
+							<h:outputLabel>#{zone.maxCapacity}</h:outputLabel>
+						</p:column>
+
+						<p:column headerText="Booked" width="10%">
+							<h:outputLabel>#{zone.bookedStalls}</h:outputLabel>
+						</p:column>
+
+						<p:column headerText="Stalls" width="10%">
+							<h:outputLabel>#{zone.numStalls}</h:outputLabel>
+						</p:column>
+
+					</p:dataTable>
+
+					<p:contextMenu for="zones">
+
+						<p:menuitem value="Add" oncomplete="PF('createZoneDialog').show()" />
+
+						<p:menuitem value="Update"
+							oncomplete="PF('updateZoneDialog').show()"
+							update="updateZoneForm" />
+
+						<p:menuitem value="Delete" action="#{zoneBean.removeZone}"
+							update="zones messages" />
+
+						<p:menuitem value="Timetable"
+							oncomplete="PF('updateTimetableDialog').show()"
+							update="updateTimetableForm" />
+
+					</p:contextMenu>
+				</div>
+
+			</h:form>
+
+			<p:dialog header="Create Zone" widgetVar="createZoneDialog"
+				resizable="false" height="220" width="400" showEffect="fade"
+				closeOnEscape="true">
+				<h:form id="createZoneForm">
+					<p:panelGrid columns="2"
+						styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+						<p:outputLabel value="Name" />
+						<p:inputText maxlength="32" value="#{zoneBean.newZone.name}" />
+
+						<p:outputLabel value="Capacity" />
+						<p:spinner min="0" value="#{zoneBean.newZone.maxCapacity}" />
+
+						<!-- Updates Table Form to Update Zone list, Notifications so they appear and The Create Zone form to reset the Inputs -->
+						<p:commandButton value="Create Zone" action="#{zoneBean.addZone}"
+							update="zoneForm:zones createZoneForm zoneForm:messages"
+							oncomplete="PF('createZoneDialog').hide();" />
+					</p:panelGrid>
+				</h:form>
+			</p:dialog>
+
+			<p:dialog header="Update Zone" widgetVar="updateZoneDialog"
+				resizable="false" height="220" width="400" showEffect="fade"
+				closeOnEscape="true">
+				<h:form id="updateZoneForm">
+
+					<p:panelGrid columns="2"
+						styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+						<p:outputLabel value="Name" />
+						<p:inputText maxlength="32" value="#{zoneBean.updatedZone.name}" />
+
+						<p:outputLabel value="Capacity" />
+						<p:spinner min="#{zoneBean.selectedZone.numStalls}"
+							value="#{zoneBean.updatedZone.maxCapacity}" />
+
+						<!-- Updates Table Form to Update Zone list, Notifications so they appear and The Create Zone form to reset the Inputs -->
+						<p:commandButton value="Update Zone"
+							action="#{zoneBean.updateZone}"
+							update="zoneForm:zones updateZoneForm zoneForm:messages"
+							oncomplete="PF('updateZoneDialog').hide();" />
+					</p:panelGrid>
+				</h:form>
+			</p:dialog>
+
+			<p:dialog header="Update Timetable" widgetVar="updateTimetableDialog"
+				resizable="false" height="300" width="300" showEffect="fade"
+				closeOnEscape="true">
+
+				<h:form id="updateTimetableForm">
+					<p:panelGrid columns="2"
+						styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+
+						<!-- Select Day -->
+						<p:selectOneMenu id="daySelect"
+							value="#{zoneBean.selectedDayName}">
+							<f:selectItem itemLabel="-- Select Day --" itemValue="" />
+							<f:selectItems
+								value="#{zoneBean.selectedZone.timetable.schedule}" var="day"
+								itemValue="#{day.name}" itemLabel="#{day.name}" />
+							<p:ajax update="updateTimetableForm" />
+						</p:selectOneMenu>
+
+						<!-- Start and End Times inputs -->
+						<h:panelGroup class="ui-g">
+							<h:panelGroup class="ui-g-6">
+								<p:outputLabel value="Start Time" for="startTime" />
+								<p:datePicker id="startTime"
+									value="#{zoneBean.selectedDay.start}" timeOnly="true"
+									pattern="HH:mm" />
+							</h:panelGroup>
+
+							<h:panelGroup class="ui-g-6">
+								<p:outputLabel value="End Time" for="endTime" />
+								<p:datePicker id="endTime" value="#{zoneBean.selectedDay.end}"
+									timeOnly="true" pattern="HH:mm" />
+							</h:panelGroup>
+						</h:panelGroup>
+
+						<!-- Update Button -->
+						<p:commandButton value="Update Timetable"
+							action="#{zoneBean.updateTimetableDay}"
+							update="zoneForm:zones updateTimetableForm zoneForm:messages"
+							oncomplete="PF('updateTimetableDialog').hide();" />
+					</p:panelGrid>
+				</h:form>
+			</p:dialog>
+
+
+		</div>
+	</h:panelGroup>
+	<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>

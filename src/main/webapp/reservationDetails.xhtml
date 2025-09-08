@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+
+<h:head>
+	<title>Reservation Checkout</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+
+
+<h:body styleClass="page-container">
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+	<h:panelGroup rendered="#{login.currentUser == null or login.currentUser.isAdmin}">
+		<div style="height: 100%">
+			<h1>You do not have permission to view this page. Please login as a vendor.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup rendered="#{login.currentUser != null and !login.currentUser.isAdmin}">
+		<div class="main-content" style="max-width: 960px; margin: 0 auto;">
+			<center>
+				<h:form id="detailsForm">
+					<h2>Checkout</h2>
+
+					<p:panel header="Your Cart">
+						<h:panelGroup rendered="#{reservation.cartEmpty}">
+							<h:outputText value="Your cart is empty." />
+						</h:panelGroup>
+
+						<h:panelGroup rendered="#{not reservation.cartEmpty}">
+							<p:dataTable value="#{reservation.cartItems}" var="item"
+								rowIndexVar="row" responsiveLayout="scroll" style="width:100%;">
+								<p:column headerText="Zone">
+									<h:outputText value="#{item.zone}" />
+								</p:column>
+								<p:column headerText="Size">
+									<h:outputText value="#{item.size}" />
+								</p:column>
+								<p:column headerText="Price">
+									<h:outputText value="€#{item.price}" />
+								</p:column>
+								<p:column headerText="">
+									<p:commandLink value="Remove"
+										actionListener="#{reservation.removeItemAt(row)}"
+										update="@form" process="@this" />
+								</p:column>
+							</p:dataTable>
+
+							<div
+								style="display: flex; justify-content: flex-end; margin-top: 10px; font-weight: bold;">
+								<span style="margin-right: 6px;">Total:</span> <span>#{reservation.cartTotal}</span>
+							</div>
+						</h:panelGroup>
+					</p:panel>
+
+					<br />
+
+					<h:panelGroup rendered="#{not reservation.cashPaymentConfirmed}">
+						<h4 style="text-align: center;">Choose your payment option:</h4>
+						<div style="display: flex; justify-content: center; gap: 10px;">
+							<p:commandButton value="Cash Payment"
+								actionListener="#{reservation.confirmCashPaymentForCart}"
+								update="@form" class="submit" icon="pi pi-check"
+								disabled="#{reservation.cartEmpty}" />
+							<p:commandButton value="PayPal"
+								actionListener="#{reservation.confirmPaypalPayment}"
+								update="@form" disabled="#{reservation.cartEmpty}"
+								class="paypal" icon="pi pi-paypal" />
+						</div>
+					</h:panelGroup>
+					<br />
+
+					<h:panelGroup rendered="#{reservation.cashPaymentConfirmed}">
+						<h:outputText
+							value="Please pay in person at the market office. An admin will confirm your reservation(s) and grant you access to your stall(s)."
+							style="color:green;font-weight:bold;display:block;margin-bottom:8px;" />
+					</h:panelGroup>
+
+					<br />
+
+					<div
+						style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+						<p:commandButton value="Continue Shopping"
+							action="#{reservation.backToSelection}" icon="pi pi-arrow-left" />
+						<p:commandButton value="Clear Cart"
+							actionListener="#{reservation.clearCart}" update="@form"
+							disabled="#{reservation.cashPaymentConfirmed or reservation.cartEmpty}"
+							icon="pi pi-times" />
+					</div>
+				</h:form>
+			</center>
+		</div>
+	</h:panelGroup>
+	<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>

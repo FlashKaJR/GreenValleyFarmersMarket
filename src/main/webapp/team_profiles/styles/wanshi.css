@@ -1,0 +1,51 @@
+@charset "UTF-8";
+
+body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2; /* 浅灰色背景 */
+      color: #000000; /* 黑色文字 */
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #ffc0cb; /* 浅粉色导航栏 */
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #000000;
+      border-bottom: 2px solid #ffc0cb;
+      padding-bottom: 5px;
+    }
+
+    .question {
+      margin-bottom: 20px;
+    }
+
+    .question strong {
+      color: #333333;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background-color: #e6e6e6;
+      color: #555;
+      margin-top: 30px;
+    }

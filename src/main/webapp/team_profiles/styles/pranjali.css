@@ -1,0 +1,36 @@
+<<<<<<< HEAD
+=======
+@charset "ISO-8859-1";
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to right, #e0c3fc, #8ec5fc);
+  padding: 40px;
+}
+
+.profile-card {
+  background-color: white;
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #5e2ca5;
+}
+
+.question {
+  font-weight: bold;
+  margin-top: 20px;
+  color: #333;
+}
+
+.answer {
+  background-color: #f3f3f3;
+  padding: 10px;
+  border-radius: 5px;
+  margin-top: 5px;
+}
+>>>>>>> branch 'kevin' of git@bitbucket.org:cse6/gvfm.git

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Finances</title>
+	<h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body>
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or !login.currentUser.isAdmin}">
+		<div style="height:100%">
+		<h1>You do not have permission to view this page. Please login.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup
+		rendered="#{login.currentUser != null and login.currentUser.isAdmin}">
+		    <div class="page">
+        <ui:include src="/WEB-INF/includes/adminSidebar.xhtml" />
+	        <div
+				style="display: flex; flex-direction: column; align-items: left; margin-top: 20px; margin-left: 20px;">
+				<div style="display: flex; flex-wrap: wrap; gap-right: 20px;">
+					<p:card styleClass="dashboard-card">
+						<p:outputLabel value="€#{financesBean.weeklyRevenue}" style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Weekly Revenue" style="font-size: 16px; color: #888;"/>
+					</p:card>
+					<p:card styleClass="dashboard-card">
+						<p:outputLabel value="€#{financesBean.monthlyRevenue}" style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Monthly Revenue" style="font-size: 16px; color: #888;"/>
+					</p:card>
+					<p:card styleClass="dashboard-card">
+						<p:outputLabel value="€#{financesBean.halfYearRevenue}" style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Bi-Annual Revenue" style="font-size: 16px; color: #888;" />
+					</p:card>
+					<p:card styleClass="dashboard-card">
+						<p:outputLabel value="€#{financesBean.yearlyRevenue}" style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Annual Revenue" style="font-size: 16px; color: #888;" />
+					</p:card>
+					<p:card styleClass="dashboard-card">
+						<p:outputLabel value="€#{financesBean.totalRevenue}" style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Total Revenue" style="font-size: 16px; color: #888;" />
+					</p:card>
+				</div>
+				<br />
+	            <h:panelGroup>
+	            <h:form id="financesForm">
+	                <div>
+	                    <p:dataTable id="financesTable" value="#{financesBean.transactionList}" var="txn" style=" max-width: 1000px;" scrollable="true" scrollHeight="820px" stickyHeader="true" paginator="true" paginatorPosition="bottom" rows="10">
+	                        <p:column headerText="Date">
+	                            <h:outputText value="#{txn.date}" />
+	                        </p:column>
+	                        <p:column headerText="Description">
+	                            <h:outputText value="#{txn.description}" />
+	                        </p:column>
+	                        <p:column headerText="Size">
+	                            <h:outputText value="#{txn.size}" />
+	                        </p:column>
+	                        <p:column headerText="Amount">
+	                            <h:outputText value="€#{txn.amount}" />
+	                        </p:column>
+	                        <p:column headerText="Type">
+	                            <h:outputText value="#{txn.type}" />
+	                        </p:column>
+	                        <p:column headerText="Action" style="text-align: center;">
+	                            <h:panelGroup rendered="#{!txn.accepted and !txn.declined}" style="display: flex; gap: 10px; justify-content: center;">
+	                            	<p:commandButton icon="pi pi-check" action="#{reservation.finalizeCashPayment(txn.stallId, txn.email)}" update=":financesForm:financesTable"/>
+	                            	<p:commandButton icon="pi pi-times" action="#{reservation.declineCashPayment(txn.stallId, txn.email)}" update=":financesForm:financesTable"/>
+	                            </h:panelGroup>
+	                            <h:panelGroup rendered="#{txn.accepted}">
+	                                <h:outputText value="Accepted" />
+	                            </h:panelGroup>
+	                            <h:panelGroup rendered="#{txn.declined}">
+	                                <h:outputText value="Declined" />
+	                            </h:panelGroup>
+	                        </p:column>
+	                    </p:dataTable>
+	                </div>
+	            </h:form>
+	            </h:panelGroup>
+	        </div>
+	    </div>
+    </h:panelGroup>
+    <ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+<h:head>
+	<title>Stall Reservation</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+
+<h:body styleClass="page-container">
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup rendered="#{login.currentUser == null or login.currentUser.isAdmin}">
+	<div style="height:100%">
+		<h1>You do not have permission to view this page. Please login as a vendor.</h1>
+		</div>
+	</h:panelGroup>
+	<h:panelGroup rendered="#{login.currentUser != null and !login.currentUser.isAdmin}">
+		<div class="page">
+			<div class="main-content"
+				style="display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start;">
+				<!-- LEFT -->
+				<div style="position: relative; z-index: 1;">
+					<center>
+						<f:view>
+							<h:form id="createForm">
+								<h1>Book Your Stall</h1>
+
+								<!-- Zone -->
+								<h:outputLabel for="zoneMenu" value="Select Zone: " />
+								<p:selectOneMenu id="zoneMenu"
+									value="#{reservation.selectedZone}">
+									<f:selectItem itemLabel="Choose a zone" itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems value="#{reservation.availableZones}" var="zone"
+										itemLabel="#{zone}" itemValue="#{zone}" />
+									<p:ajax event="valueChange" process="@this"
+										update="stallSizeMenu addBtn checkoutBtn :cartForm :cartForm:msgs" />
+								</p:selectOneMenu>
+								<br />
+								<br />
+								<!-- Size -->
+								<h:outputLabel for="stallSizeMenu" value="Select Stall Size: " />
+								<p:selectOneMenu id="stallSizeMenu"
+									value="#{reservation.selectedStallSize}"
+									disabled="#{empty reservation.availableStallSizes}">
+									<f:selectItem itemLabel="Choose a size" itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems
+										value="#{reservation.availableStallSizesFiltered}" var="size"
+										itemLabel="#{reservation.labelFor(size)}" itemValue="#{size}" />
+									<p:ajax event="valueChange" process="@this"
+										update="addBtn checkoutBtn :cartForm :cartForm:msgs" />
+								</p:selectOneMenu>
+								<br />
+								<br />
+								<!-- Actions -->
+								<p:commandButton id="addBtn" value="Add to Cart"
+									action="#{reservation.addCurrentSelectionToCart}"
+									process="@form"
+									update=":createForm :cartForm :cartForm:msgs addBtn checkoutBtn"
+									icon="pi pi-plus"
+									disabled="#{empty reservation.selectedZone or empty reservation.selectedStallSize or reservation.remainingForSelected lt 1}" />
+								<span style="display: inline-block; width: 12px;"></span>
+								<p:commandButton id="checkoutBtn" value="Go to Checkout"
+									action="#{reservation.goToDetailsPage}" process="@this"
+									icon="pi pi-arrow-right" disabled="#{reservation.cartEmpty}" />
+
+							</h:form>
+
+						</f:view>
+					</center>
+				</div>
+				<!-- RIGHT: Cart -->
+				<div>
+					<h:form id="cartForm">
+						<p:panel header="Your Cart" styleClass="cart-panel"
+							style="position:sticky;top:16px;">
+							<h:panelGroup rendered="#{reservation.cartEmpty}">
+								<h:outputText
+									value="Your cart is empty. Add stalls to get started." />
+							</h:panelGroup>
+							<h:panelGroup rendered="#{not reservation.cartEmpty}">
+								<ui:repeat value="#{reservation.cartItems}" var="item"
+									varStatus="st">
+									<p:panel style="margin-bottom:8px;">
+										<h:outputText value="#{item.zone} — #{item.size}"
+											style="font-weight:bold;display:block;" />
+										<h:outputText value="Price: €#{item.price}" />
+										<br />
+										<p:commandLink value="Remove"
+											actionListener="#{reservation.removeItemAt(st.index)}"
+											process="@this"
+											update=":cartForm :createForm :createForm:stallSizeMenu :createForm:addBtn :createForm:checkoutBtn"
+											style="margin-top:6px;display:inline-block;color:#344E41" />
+									</p:panel>
+								</ui:repeat>
+								<hr />
+								<div
+									style="display: flex; justify-content: space-between; font-weight: bold;">
+									<span>Total:</span> <span>#{reservation.cartTotal}</span>
+								</div>
+								<br />
+								<p:messages id="msgs" showDetail="true" autoUpdate="true"
+									closable="true" />
+								<div style="margin-top: 12px; display: flex; gap: 8px;">
+									<p:commandButton value="Checkout"
+										action="#{reservation.goToDetailsPage}"
+										icon="pi pi-credit-card" process="@this" />
+									<p:commandButton value="Clear"
+										actionListener="#{reservation.clearCart}" process="@this"
+										update="@form :createForm" icon="pi pi-times" />
+								</div>
+
+
+							</h:panelGroup>
+						</p:panel>
+					</h:form>
+				</div>
+			</div>
+			<p:messages id="msgs" showDetail="true" autoUpdate="true"
+				closable="true" />
+		</div>
+	</h:panelGroup>
+	<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>

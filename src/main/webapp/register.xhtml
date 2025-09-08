@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Registration - Green Valley Farm Market</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+<h:body>
+
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+	<center>
+		<f:view>
+
+			<h:form id="registerForm">
+				<div id="picContainer">
+					<h:graphicImage id="pic" value="resources/images/logo.png"
+						alt="Logo" width="200" />
+				</div>
+				<h1>
+					<h:outputText value="Register on our platform" />
+				</h1>
+
+				<!-- Only using p:messages for feedback -->
+				<p:messages id="msgs" showDetail="true" autoUpdate="true"
+					closable="true" />
+
+				<p:panelGrid columns="2" style="margin-top:10px">
+
+					<h:outputLabel for="fname" value="First Name:" />
+					<p:inputText id="fname" value="#{registrationBean.firstName}"
+						required="true" label="First Name"
+						requiredMessage="First Name is required.">
+						<p:ajax event="blur" update="msgs" process="@this" />
+					</p:inputText>
+
+					<h:outputLabel for="lname" value="Last Name:" />
+					<p:inputText id="lname" value="#{registrationBean.lastName}"
+						required="true" label="Last Name"
+						requiredMessage="Last Name is required.">
+						<p:ajax event="blur" update="msgs" process="@this" />
+					</p:inputText>
+
+					<h:outputLabel for="email" value="Email:" />
+					<p:inputText id="email" value="#{registrationBean.emailAddress}"
+						required="true" label="Email" requiredMessage="Email is required."
+						validatorMessage="Please enter a valid email address (e.g., john@email.com)">
+						<f:validateRegex
+							pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" />
+						<p:ajax event="blur" update="msgs" process="@this" />
+					</p:inputText>
+
+					<h:outputLabel for="pass" value="Password:" />
+					<p:password id="pass" value="#{registrationBean.password}"
+						required="true" label="Password"
+						requiredMessage="Password is required.">
+						<f:validateLength minimum="6" />
+						<p:ajax event="blur" update="msgs" process="@this" />
+					</p:password>
+					
+					<h:outputLabel for="confpass" value="Confirm Password:" />
+					<p:password id="confpass" value="#{registrationBean.confPassword}"
+						required="true" label="ConfirmPassword"
+						requiredMessage="Passwords do not match.">
+						<f:validateLength minimum="6" />
+						<p:ajax event="blur" update="msgs" process="@this" />
+					</p:password>
+
+				</p:panelGrid>
+
+				<br />
+				<p:commandButton id="submit-btn" value="Register"
+					action="#{registrationBean.register}" class ="submit" 
+					ajax="false" />
+
+				<!-- Already a member? Login link below form -->
+				<br />
+				<br />
+				<h:panelGroup>
+					<h:outputText value="Already a member? " />
+					<h:outputLink value="login.xhtml">Log in here</h:outputLink>
+				</h:panelGroup>
+
+			</h:form>
+		</f:view>
+	</center>
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>View Product page</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+
+<h:body>
+
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+	<f:metadata>
+		<f:viewParam name="stallId" value="#{stallBean.selectedStall.stallID}" />
+	</f:metadata>
+
+	<div class="page-layout">
+
+		<!-- Timetable sidebar -->
+		<div class="timetable">
+		
+			<p:commandButton value="Edit Timetable" icon="pi pi-pencil"
+				oncomplete="PF('updateTimetableDialog').show()"
+				update=" :updateTimetableForm" rendered="#{stallBean.owner}" style="margin-bottom:10px;">
+
+				<f:param name="zoneName" value="#{stallBean.zoneName}" />
+				<f:param name="stallId" value="#{stallBean.vendorName}" />
+
+			</p:commandButton>
+
+			<h:form id="hoursForm">
+				<ui:include src="/WEB-INF/includes/timetablePanel.xhtml">
+					<ui:param name="tt" value="#{stallBean.selectedStall.timetable}" />
+					<ui:param name="title" value="OPENING HOURS" />
+				</ui:include>
+			</h:form>
+
+			<br> </br>
+			<div class="video-container"
+				style="position: relative; padding-bottom: 56.25%;">
+				<iframe src="#{stallBean.selectedStall.YTLink}" frameborder="0"
+					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+					allowfullscreen="allowfullscreen"
+					style="position: absolute; top: 0; left: 0; min-width: 400px; min-height: 230px; margin-bottom: 10px;">
+				</iframe>
+			</div>
+		</div>
+
+		<div class="content-wrapper">
+
+			<div class="page"
+				style="justify-content: center; margin-left: 30px; gap: 20px;">
+
+				<div class="stall-container" style="margin-bottom: 145px;">
+					<h1 class="stall-header">
+						<p:button value="Edit Stall Details" icon="pi pi-pencil"
+							outcome="updateStall.xhtml" styleClass="custom-add-btn"
+							style="left:-60px;" rendered="#{stallBean.owner}">
+							<f:param name="zoneName" value="#{stallBean.zoneName}" />
+							<f:param name="vendorName" value="#{stallBean.vendorName}" />
+							<f:param name="stallId"
+								value="#{stallBean.selectedStall.stallID}" />
+						</p:button>
+					</h1>
+
+					<p:graphicImage value="/#{stallBean.selectedStall.imagePath}"
+						alt="#{stallBean.selectedStall.vendorName}"
+						style="width: 300px; height: 300px; object-fit: cover;" />
+
+
+					<div class="stall-text" style="margin-bottom: 20px;">
+						<p:outputPanel
+							style="width: 300px; overflow: auto; word-wrap: break-word;">
+							<p:outputLabel value="#{stallBean.selectedStall.vendorName}" style="font-weight:bold; font-size: 30px; margin-left: 0px; text-align: left;"/>
+						</p:outputPanel>
+						<p:outputPanel
+							style="width: 300px; overflow: auto; word-wrap: break-word;">
+							<p:outputLabel value="#{stallBean.selectedStall.description}" />
+						</p:outputPanel>
+					</div>
+				</div>
+
+				<div class="container"
+					style="flex: 1; min-width: 500px; margin-left: 100px;">
+					<div class="table-container" id="productsList">
+						<h:form id="productForm">
+
+							<p:dataTable id="productsList"
+								value="#{stallBean.selectedStall.product}" var="productRow"
+								lazy="false" emptyMessage="No products in this stall">
+
+								<p:column headerText="Product Name">
+                            #{productRow.productName}
+                        </p:column>
+
+								<p:column headerText="Description">
+                            #{productRow.productDescription}
+                        </p:column>
+
+								<p:column headerText="Price">
+                            €#{productRow.price}
+                        </p:column>
+								<p:column headerText="Actions" rendered="#{stallBean.owner}">
+									<p:button value="Edit" icon="pi pi-pencil"
+										outcome="updateProduct.xhtml" styleClass="custom-add-btn"
+										style="margin:10px;">
+										<f:param name="productName" value="#{productRow.productName}" />
+										<f:param name="productDescription"
+											value="#{productRow.productDescription}" />
+										<f:param name="price" value="#{productRow.price}" />
+										<f:param name="vendorName"
+											value="#{stallBean.selectedStall.vendorName}" />
+										<f:param name="stallId"
+											value="#{stallBean.selectedStall.stallID}" />
+									</p:button>
+
+									<p:commandButton icon="pi pi-times"
+										action="#{product.deleteProduct(productRow)}"
+										update=":productForm:productsList :productForm:statusMsg"
+										styleClass="custom-add-btn" rendered="#{stallBean.owner}">
+										<f:setPropertyActionListener target="#{product.newProduct}"
+											value="#{productRow}" />
+									</p:commandButton>
+								</p:column>
+
+
+							</p:dataTable>
+
+							<h:outputText id="statusMsg"
+								value="#{product.deleteStatusMessage}"
+								style="margin-left:10px; color:red;" />
+
+							<p:button value="Add Product" icon="pi pi-plus"
+								outcome="addProduct.xhtml" styleClass="custom-add-btn"
+								style="margin:10px 0px 5px 0px;" rendered="#{stallBean.owner}">
+								<f:param name="vendorName"
+									value="#{stallBean.selectedStall.vendorName}" />
+								<f:param name="stallId"
+									value="#{stallBean.selectedStall.stallID}" />
+							</p:button>
+						</h:form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<p:dialog header="Update Timetable" widgetVar="updateTimetableDialog"
+		resizable="false" height="300" width="300" showEffect="fade"
+		closeOnEscape="true">
+
+		<h:form id="updateTimetableForm">
+			<p:panelGrid columns="2"
+				styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+
+				<!-- Select Day -->
+				<p:selectOneMenu id="daySelect" value="#{stallBean.selectedDayName}">
+					<f:selectItem itemLabel="-- Select Day --" itemValue="" />
+					<f:selectItems
+						value="#{stallBean.selectedStall.timetable.schedule}" var="day"
+						itemValue="#{day.name}" itemLabel="#{day.name}" />
+					<p:ajax update="updateTimetableForm"
+						listener="#{stallBean.onDayChange}" />
+				</p:selectOneMenu>
+
+				<!-- Start and End Times inputs -->
+				<h:panelGroup class="ui-g">
+					<h:panelGroup class="ui-g-6">
+						<p:outputLabel value="Start Time" for="startTime" />
+						<p:datePicker id="startTime"
+							value="#{stallBean.selectedDay.start}" timeOnly="true"
+							pattern="HH:mm" />
+					</h:panelGroup>
+
+					<h:panelGroup class="ui-g-6">
+						<p:outputLabel value="End Time" for="endTime" />
+						<p:datePicker id="endTime" value="#{stallBean.selectedDay.end}"
+							timeOnly="true" pattern="HH:mm" />
+					</h:panelGroup>
+				</h:panelGroup>
+
+				<!-- Update Button -->
+				<p:commandButton value="Update Timetable"
+					action="#{stallBean.updateTimetableDay}"
+					update="hoursForm updateTimetableForm"
+					oncomplete="PF('updateTimetableDialog').hide();" />
+
+			</p:panelGrid>
+		</h:form>
+	</p:dialog>
+</h:body>
+
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

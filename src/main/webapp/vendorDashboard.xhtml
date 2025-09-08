@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Vendor Dashboard</title>
+	<h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body>
+
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or login.currentUser.isAdmin}">
+		<div style="height: 100%">
+			<h1>You do not have permission to view this page. Please login as a vendor.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup
+		rendered="#{login.currentUser != null and !login.currentUser.isAdmin}">
+
+		<h:form id="form">
+
+			<div class="main-content">
+
+				<h:panelGroup style="display: flex; justify-content: center;">
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="#{login.currentUser.vendorNumStalls}"
+							style="font-size: 32px;" />
+						<br />
+						<p:outputLabel value="Stalls Owned"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="#{login.currentUser.vendorProductCount}"
+							style="font-size: 32px" />
+						<br />
+						<p:outputLabel value="Products Listed"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="€#{login.currentUser.vendorProductAvg}"
+							style="font-size: 32px">
+
+							<f:convertNumber maxFractionDigits="2" />
+						</p:outputLabel>
+						<br />
+						<p:outputLabel value="Avg Product Cost"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="€#{login.currentUser.vendorProductMax}"
+							style="font-size: 32px">
+							<f:convertNumber maxFractionDigits="2" />
+						</p:outputLabel>
+						<br />
+						<p:outputLabel value="Max Product Cost"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="€#{login.currentUser.vendorProductMin}"
+							style="font-size: 32px">
+
+							<f:convertNumber maxFractionDigits="2" />
+						</p:outputLabel>
+						<br />
+						<p:outputLabel value="Min Product Cost"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+					<p:card styleClass="dashboard-card">
+
+						<p:outputLabel value="€#{login.currentUser.cashOwed}"
+							style="font-size: 32px">
+
+							<f:convertNumber maxFractionDigits="2" />
+						</p:outputLabel>
+						<br />
+						<p:outputLabel value="Cash Owed"
+							style="font-size: 16px; color: #888;" />
+
+					</p:card>
+
+				</h:panelGroup>
+
+				<p:outputLabel value="Stalls"
+					style="font-size: 32px; margin-top: 50px; display: flex; justify-content: center;" />
+
+				<div>
+				
+				<br />
+
+				
+					<p:commandButton value="Reserve a Stall"
+						rendered="#{empty login.currentUser.vendorStalls}"
+						action="stallReserve?faces-redirect=true"
+						style="width:20%; left:40%; top:45%;" />
+				</div>
+				<h:panelGroup
+					style="margin-top: 15px; display: flex; justify-content: center;">
+
+					<p:carousel style="max-width: 85%;" 
+						value='#{login.currentUser.vendorStalls}' var="stall"
+						numVisible="4" numScroll="3"
+						responsiveOptions="#{carouselView.responsiveOptions}">
+
+						<div class="mb-3">
+
+							<h:link outcome="viewingProducts"
+								style="text-decoration: none; color: inherit;">
+
+								<f:param name="stallId" value="#{stall.stallID}" />
+								<h:graphicImage value="/#{stall.imagePath}"
+									alt="#{stall.vendorName}"
+									style="width: 350px; height: 350px; object-fit: cover; margin: 0px 10px 0px 10px; object-fit: cover;" />
+								<br />
+
+								<h:outputText value="#{stall.vendorName}"
+									style="font-size: 18px; margin-left:10px;" />
+							</h:link>
+						</div>
+					</p:carousel>
+				</h:panelGroup>
+			</div>
+
+		</h:form>
+	</h:panelGroup>
+
+	<f:event type="preRenderView"
+		listener="#{reservation.handlePaypalReturn}" />
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Update Product - Green Valley Farm Market</title>
+	<h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or login.currentUser.isAdmin}">
+		<div style="height: 100%">
+			<h1>You do not have permission to view this page. Please login as vendor.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup rendered="#{login.currentUser != null and !login.currentUser.isAdmin}">
+		<f:metadata>
+			<f:viewParam name="productName"
+				value="#{product.newProduct.productName}" />
+			<f:viewParam name="productDescription"
+				value="#{product.newProduct.productDescription}" />
+			<f:viewParam name="price" value="#{product.newProduct.price}" />
+			<f:viewParam name="vendorName"
+				value="#{product.newProduct.vendorName}" />
+			<f:viewParam name="stallId" value="#{product.newProduct.stallId}" />
+		</f:metadata>
+
+		<h:form id="updateForm"
+			style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+			<p:panel header="Update a Product" style="width: 500px;">
+
+				<h:panelGrid columns="2" cellpadding="5">
+
+					<h:outputLabel for="name" value="Product Name (to identify):" />
+					<p:inputText id="name" value="#{product.newProduct.productName}"
+						required="true" requiredMessage="Product name is required."  readonly="true">
+						<f:validateLength minimum="1" />
+					</p:inputText>
+
+					<h:outputLabel for="desc" value="New Description:" />
+					<p:inputTextarea id="desc"
+						value="#{product.newProduct.productDescription}" rows="3"
+						required="false">
+						<f:validateLength minimum="0" />
+					</p:inputTextarea>
+
+					<h:outputLabel for="price" value="New Price:" />
+					<p:inputText id="price" value="#{product.newProduct.price}"
+						required="true" requiredMessage="Price is required.">
+						<f:validateDoubleRange minimum="0.01" />
+					</p:inputText>
+
+				</h:panelGrid>
+				<div style="margin-top: 20px; text-align: center;">
+					<p:commandButton value="Update Product"
+						action="#{product.updateProduct}"
+						update="updateForm successMsg errorMsg notFoundMsg"
+						icon="pi pi-refresh" styleClass="custom-add-btn" />
+						
+					<p:button value="Back to Stall" outcome="viewingProducts.xhtml"
+							icon="pi pi-arrow-left" styleClass="custom-add-btn"
+							style="margin-left:10px;">
+							<f:param name="zoneName" value="#{stallBean.zoneName}" />
+							<f:param name="vendorName" value="#{stallBean.vendorName}" />
+							<f:param name="stallId" value="#{stallBean.selectedStall.stallID}" />
+					</p:button>
+				</div>
+				<div style="margin-top: 20px; text-align: center;">
+					<h:panelGroup id="successMsg"
+						rendered="#{product.statusMessage eq 'product updated successfully'}"
+						style="color:green; margin-top:10px;">
+		                Product updated successfully!
+		            </h:panelGroup>
+		
+					<h:panelGroup id="notFoundMsg"
+						rendered="#{product.statusMessage eq 'product not found'}"
+						style="color:orange; margin-top:10px;">
+		                Product not found.
+		            </h:panelGroup>
+		
+					<h:panelGroup id="errorMsg"
+						rendered="#{product.statusMessage eq 'update failed'}"
+						style="color:red; margin-top:10px;">
+		                Failed to update product.
+		            </h:panelGroup>
+	            </div>
+			</p:panel>
+
+		</h:form>
+	</h:panelGroup>
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>
+

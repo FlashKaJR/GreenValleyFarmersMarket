@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+	<title>Advertisements Page</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+
+<h:body styleClass="page-container">
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+	<h:panelGroup
+		rendered="#{login.currentUser == null or !login.currentUser.isAdmin}">
+		<div style="height:100%">
+		<h1>You do not have permission to view this page. Please login.</h1>
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup
+		rendered="#{login.currentUser != null and login.currentUser.isAdmin}">
+
+		<div class="page">
+			<ui:include src="/WEB-INF/includes/adminSidebar.xhtml" />
+
+			<div class="box">
+				<div class="main-content">
+					<div class="horizontal-layout">
+
+						<div class="form-section" style="width: 400px;">
+							<h1>Add an Advertisement</h1>
+
+							<h:form id="formTypeSelector">
+								<h:panelGrid columns="2"
+									columnClasses="button-left,button-right"
+									style="margin-bottom:12px;">
+									<p:commandButton value="Video Advertisement"
+										action="#{advertisements.enableVideoForm}" update="addAdForm"
+										ajax="true" styleClass="ui-button" />
+
+									<p:commandButton value="Image Advertisement"
+										action="#{advertisements.enableImageForm}" update="addAdForm"
+										ajax="true" styleClass="ui-button" />
+								</h:panelGrid>
+							</h:form>
+
+							<h:form id="addAdForm">
+
+								<h:panelGroup rendered="#{not empty facesContext.messageList}"
+									styleClass="error-box">
+									<ul>
+										<ui:repeat value="#{facesContext.messageList}" var="msg">
+											<li style="color: red;">#{msg.summary}</li>
+										</ui:repeat>
+									</ul>
+								</h:panelGroup>
+
+								<h:panelGrid columns="1"
+									columnClasses="form-label,form-input,form-error"
+									cellpadding="5">
+									<p:inputText  id="title" placeholder="Title" value="#{advertisements.newTitle}"
+										style=" margin-left:5%; width: 250px;" />
+									<h:message for="title" styleClass="form-error" />
+
+									<p:inputTextarea id="desc" placeholder="Description"
+										value="#{advertisements.newDescription}" rows="3"
+										style=" margin-left:5%; width: 250px;" />
+									<h:message for="desc" styleClass="form-error" />
+								</h:panelGrid>
+
+								<h:panelGroup rendered="#{advertisements.showVideoForm}">
+									<h:panelGrid columns="3"
+										columnClasses="form-label,form-input,form-error"
+										cellpadding="5">
+										<p:inputText id="url" placeholder="Embed URL" value="#{advertisements.newEmbedUrl}"
+											style="margin-left:5%; width: 250px;" />
+										<h:message for="url" styleClass="form-error" />
+									</h:panelGrid>
+
+									<p:commandButton value="Add Video Advertisement"
+										action="#{advertisements.addVideo}"
+										update="@form videoTableForm:videoTable" ajax="true"
+										validateClient="true" styleClass="ui-button"
+										style="margin-left:7%; width: 250px; margin-top:12px;" />
+
+								</h:panelGroup>
+
+								<h:panelGroup rendered="#{advertisements.showImageForm}">
+								
+									<p:messages id="messages" />
+									
+									<p:fileUpload style="margin-left:10%; width: 250px;" id="fileUpload" mode="simple" auto="true"
+										listener="#{fileUploadView.handleFileUpload}"
+										 skinSimple="true"
+										allowTypes="/(\.|\/)(jpe?g|png)$/" sizeLimit="10485760" />
+
+									<p:commandButton value="Add Image Advertisement"
+										action="#{advertisements.addImage(fileUploadView.file.fileName)}"
+										update="@form imageTableForm messages" ajax="true"
+										validateClient="true" styleClass="ui-button"
+										style="margin-left:10%; margin-top:12px;" />
+
+								</h:panelGroup>
+							</h:form>
+						</div>
+						
+						<p:growl id="growl" showDetail="true" life="3000" />
+
+						<!-- Video Updating Form -->
+						<h:form id="videoTableForm">
+							<p:contextMenu for="videoTable">
+								<p:menuitem value="Update"
+									oncomplete="PF('updateVideoDialog').show()"
+									update="updateVideoForm" />
+							</p:contextMenu>
+
+							<p:dataTable id="videoTable" value="#{advertisements.videoList}"
+								var="video" selection="#{advertisements.selectedVideo}"
+								selectionMode="single" rowKey="#{video.title}">
+								<p:column>
+									<f:facet name="header">Video Title</f:facet>
+                                    #{video.title}
+                                </p:column>
+								<p:column>
+									<f:facet name="header">Video Description</f:facet>
+                                    #{video.description}
+                                </p:column>
+								<div style="padding:10px; text-align:center;">
+									<p:column>
+										<f:facet name="header">Embed</f:facet>
+										<iframe width="150" height="120" src="#{video.embedUrl}"
+											frameborder="0" allowfullscreen="true" title="Video player"></iframe>
+									</p:column>
+								</div>
+								<p:ajax event="rowSelect"
+									listener="#{advertisements.onVideoSelect}"
+									update="videoTableForm" />
+							</p:dataTable>
+						</h:form>
+
+						<p:dialog widgetVar="updateVideoDialog" modal="true"
+							header="Update Video" id="updateVideoDialog">
+							<h:form id="updateVideoForm">
+								<p:panelGrid columns="2"
+									styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+
+									<p:outputLabel value="Embed URL" />
+									<p:inputText id="embedurl"
+										value="#{advertisements.newVideo.embedUrl}" />
+
+									<p:outputLabel value="Video Title" />
+									<p:inputText maxlength="32"
+										value="#{advertisements.newVideo.title}" />
+
+									<p:outputLabel value="Description" />
+									<p:inputTextarea value="#{advertisements.newVideo.description}" />
+
+								</p:panelGrid>
+
+								<p:commandButton value="Update"
+									action="#{advertisements.updateVideo}"
+									update="videoTableForm:videoTable growl"
+									oncomplete="PF('updateVideoDialog').hide()" />
+							</h:form>
+						</p:dialog>
+
+						<!-- Image Updating Form -->
+						<h:form id="imageTableForm">
+							<p:contextMenu for="imageTable">
+								<p:menuitem value="Update"
+									oncomplete="PF('updateImageDialog').show()"
+									update="updateImageForm" />
+							</p:contextMenu>
+
+							<p:dataTable id="imageTable" value="#{advertisements.imageList}"
+								var="img" selection="#{advertisements.selectedImage}"
+								selectionMode="single" rowKey="#{img.imageTitle}">
+								<p:column headerText="Image Title">#{img.imageTitle}</p:column>
+								<p:column headerText="Image Description">#{img.imageDescription}</p:column>
+								<p:column headerText="Image">
+									<h:graphicImage value="/resources/uploads/#{img.fileName}"
+										width="150" />
+								</p:column>
+								<p:ajax event="rowSelect"
+									listener="#{advertisements.onImageSelect}"
+									update="updateImageForm" />
+							</p:dataTable>
+						</h:form>
+
+						<p:dialog widgetVar="updateImageDialog" modal="true"
+							header="Update Image" id="updateImageDialog">
+							<h:form id="updateImageForm">
+								<p:panelGrid columns="2"
+									styleClass="ui-panelgrid-blank ui-fluid compact-panel">
+
+									<p:outputLabel value="Filename" />
+									<p:inputText id="filename" readonly="true"
+										value="#{advertisements.newImage.fileName}" />
+
+									<p:outputLabel value="Image Title" />
+									<p:inputText maxlength="32"
+										value="#{advertisements.newImage.imageTitle}" />
+
+									<p:outputLabel value="Description" />
+									<p:inputTextarea
+										value="#{advertisements.newImage.imageDescription}" />
+
+								</p:panelGrid>
+
+								<p:commandButton value="Update"
+									action="#{advertisements.updateImage}"
+									update="imageTableForm:imageTable growl"
+									oncomplete="PF('updateImageDialog').hide()" />
+							</h:form>
+						</p:dialog>
+					</div>
+				</div>
+			</div>
+		</div>
+	</h:panelGroup>
+</h:body>
+<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</html>

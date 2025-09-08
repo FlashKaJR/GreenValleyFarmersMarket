@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+  <title>Sign in page</title>
+  <h:outputStylesheet name="style.css" library="css" />
+</h:head>
+<h:body styleClass="page-container">
+  <ui:include src="/WEB-INF/includes/navBar.xhtml" />
+  
+  <center>
+    <f:view>
+      <h:form id="signUpForm">
+        <div id="picContainer">
+          <h:graphicImage value="resources/images/logo.png" alt="Logo" width="200" />
+        </div>
+
+        <h1><h:outputText value="Please Sign in!" /></h1>
+
+        <h:panelGroup id="emailError">
+          <p:message for="email" styleClass="errorMessage" />
+        </h:panelGroup>
+
+        <div class="form-row">
+          <h:outputText for="email" value="Email " styleClass="form-label" />
+          <p:inputText id="email" value="#{login.email}" styleClass="form-input" />
+        </div>
+
+        <h:panelGroup id="passwordError">
+          <p:message for="password" styleClass="errorMessage" />
+        </h:panelGroup>
+
+        <div class="form-row">
+          <h:outputText for="password" value="Password " styleClass="form-label" />
+          <p:password id="password" value="#{login.password}" styleClass="form-input" />
+        </div>
+
+        <p:commandButton id="submit-btn" value="Sign In"
+                         action="#{login.validateLogin}"
+                         style="margin:4px" class="submit"
+                         update="signUpForm:emailError signUpForm:passwordError signUpForm:globalMessages" />
+
+        <p:commandButton id="register-btn" value="Register"
+                         action="/register.xhtml"
+                         style="margin:4px" class="submit"
+                         update="signUpForm:globalMessages" />
+
+        <h:panelGroup id="globalMessages">
+          <p:messages globalOnly="true" styleClass="globalError" />
+        </h:panelGroup>
+      </h:form>
+    </f:view>
+  </center>
+
+  <ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>

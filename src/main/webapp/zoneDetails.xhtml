@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+	<title>Zone Details</title>
+	<h:outputStylesheet name="style.css" library="css" />
+</h:head>
+<h:body styleClass="page-container">
+	<ui:include src="/WEB-INF/includes/navBar.xhtml" />
+
+
+			<!-- RIGHT column -->
+	<div class="page-layout">
+		<div class="timetable">
+			<h:form id="hoursForm">
+
+				<ui:include src="/WEB-INF/includes/timetablePanel.xhtml">
+					<ui:param name="tt" value="#{stallBean.selectedZone.timetable}" />
+					<ui:param name="title" value="OPENING HOURS" />
+				</ui:include>
+
+			</h:form>
+		</div>
+
+		<div class="content-wrapper">
+
+			<div class="main-content">
+				<h1>Stalls in Zone: #{stallBean.selectedZone.name}</h1>
+				<h:panelGroup styleClass="zone-images" style="flex-wrap: wrap">
+					<ui:repeat value="#{stallBean.selectedZone.stallList}" var="stall">
+						<h:link outcome="viewingProducts"
+							style="text-decoration: none; color: inherit;"
+							rendered="#{stall.vendorName ne 'None'}">
+							<f:param name="vendorName" value="#{stall.vendorName}" />
+							<f:param name="stallId" value="#{stall.stallID}" />
+							<h:graphicImage value="/#{stall.imagePath}"
+								alt="#{stall.vendorName}" width="200" height="200" style=" object-fit: cover;"/>
+							<div class="zone-name" style="margin-top: 5px; color: #311E14">
+								#{stall.vendorName}</div>
+						</h:link>
+					</ui:repeat>
+
+				</h:panelGroup>
+				<f:metadata>
+					<f:viewParam name="zoneName" value="#{stallBean.selectedZone.name}" />
+				</f:metadata>
+
+			</div>
+		</div>
+
+		
+	</div>
+	<ui:include src="/WEB-INF/includes/footer.xhtml" />
+</h:body>
+</html>
